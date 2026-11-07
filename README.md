@@ -169,6 +169,14 @@ petit banc Vite (`visual/`, jamais publié — voir `visual/README.md`).
 
 ## Journal des versions
 
+- **v0.9.6** — `useAutoPageSize` : plus de « Maximum update depth exceeded » quand la hauteur de ligne
+  dépend du nombre de lignes (cellule qui s'enroule en `table-layout: auto`, magasin `/deliveries` :
+  taille 13 ↔ 10 sans point fixe). (1) `rowHeightFallback` se lit par une ref : persister `onRowHeight`
+  et le repasser en repli ne relance plus la mesure dans le même commit (la cascade synchrone).
+  (2) Sous une même clé (fenêtre, haut et largeur de la table, texte de la 1ʳᵉ ligne), une taille déjà
+  appliquée qui revient EN MONTANT n'est plus appliquée : on reste sur la plus petite. Une recherche,
+  un tri, une autre page ou un panneau replié changent la clé. Action dans les apps : aucune (`noWrap`
+  sur les colonnes de texte libre reste conseillé).
 - **v0.9.5** — `useAutoPageSize` / `computeAutoFit` : au plancher `minRows` (place insuffisante pour plus de
   lignes, typiquement au téléphone), la hauteur n'est plus imposée (`height: 0`) — la table prend sa hauteur
   NATURELLE. Forcer `en-tête + pied + minRows × rowH` laissait un vide sous les lignes, `rowH` étant la hauteur
