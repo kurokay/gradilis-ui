@@ -33,6 +33,20 @@
  *   important pour les tables en pagination serveur où `size` déclenche un fetch).
  * - la mesure est ignorée quand la page est scrollée (`scrollTop !== 0`) : `top`
  *   serait faussé ; l'état cible n'a de toute façon aucun scroll de document.
+ * - ⚠️⚠️ **anti-cycle à géométrie inchangée** (v0.9.6, Gradilis Magasin `/deliveries`) : `rowH`
+ *   est la hauteur de la 1ʳᵉ ligne, et en `table-layout: auto` elle DÉPEND du nombre de lignes
+ *   rendues (une colonne élargie par d'autres lignes fait passer un nom à la ligne) — mesuré
+ *   43 px à 10 lignes, 57 px à 13. La taille n'avait alors aucun point fixe (13 → 10 → 13…) et la
+ *   page finissait en « Maximum update depth exceeded ». DEUX mécanismes, il faut les deux :
+ *   (1) la cascade SYNCHRONE est rompue — `rowHeightFallback` se lit par une ref : l'appelant qui
+ *   persiste `onRowHeight` et le repasse en repli (`useTableAutoFit`) changeait l'identité de
+ *   `measure`, donc relançait la mesure dans le MÊME commit, de mise à jour en mise à jour ;
+ *   (2) un point fixe est garanti — sous une même CLÉ (largeur et hauteur de fenêtre, haut et
+ *   largeur de la table, texte de la 1ʳᵉ ligne), une taille déjà appliquée qui REVIENT en montant
+ *   n'est pas appliquée : on reste sur la plus petite (jamais de débordement). Changer la taille de
+ *   page garde la même 1ʳᵉ ligne ; une recherche, un tri, une autre page ou un panneau replié
+ *   changent la clé et remettent le suivi à zéro. Limite connue : un contenu AU-DESSUS de la table
+ *   dont la hauteur dépend du nombre de lignes ferait varier `top`, donc la clé, à chaque pas.
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
@@ -158,11 +172,18 @@ export function useAutoPageSize(opts: UseAutoPageSizeOptions = {}): UseAutoPageS
   // AVANT l'effet de mesure : les effets s'exécutent dans l'ordre de déclaration,
   // donc `measure()` lit toujours le callback à jour.
   const onRowHeightRef = useRef(onRowHeight);
+  // Repli lu par ref, jamais en dépendance de `measure` : l'appelant le RÉÉCRIT à chaque
+  // `onRowHeight` (persistance), et une nouvelle identité de `measure` relançait la mesure dans le
+  // même commit — la cascade synchrone de « Maximum update depth exceeded » (cf. en-tête).
+  const fallbackRef = useRef(rowHeightFallback);
   useIsomorphicLayoutEffect(() => {
     onRowHeightRef.current = onRowHeight;
+    fallbackRef.current = rowHeightFallback;
   });
   // Dernières valeurs poussées, pour la garde d'égalité.
   const lastRef = useRef<{ size: number; height: number }>({ size: 0, height: 0 });
+  // Anti-cycle : tailles déjà appliquées sous la géométrie courante (cf. en-tête).
+  const cycleRef = useRef<{ geom: string; seen: Set<number>; content: string }>({ geom: '', seen: new Set(), content: '' });
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const measure = useCallback(() => {
@@ -215,6 +236,8 @@ export function useAutoPageSize(opts: UseAutoPageSizeOptions = {}): UseAutoPageS
     const rowEl = el.querySelector('.mantine-datatable table tbody tr') as HTMLElement | null;
     if (rowEl && isPlausibleRowHeight(rowEl.offsetHeight)) {
       rowHRef.current = rowEl.offsetHeight;
+      // Identité du CONTENU pour l'anti-cycle : une ligne placeholder ne la change pas.
+      cycleRef.current.content = (rowEl.textContent ?? '').slice(0, 200);
       // Remonte la hauteur réelle à l'appelant (persistance) une fois par valeur.
       if (reportedRowHRef.current !== rowHRef.current) {
         reportedRowHRef.current = rowHRef.current;
@@ -233,7 +256,7 @@ export function useAutoPageSize(opts: UseAutoPageSizeOptions = {}): UseAutoPageS
 
     // Repli borné : une valeur persistée aberrante (ex. rowh=2) ne doit pas
     // réintroduire un rowH minuscule au montage suivant.
-    const rowH = Math.max(MIN_PLAUSIBLE_ROW_H, rowHRef.current || rowHeightFallback);
+    const rowH = Math.max(MIN_PLAUSIBLE_ROW_H, rowHRef.current || fallbackRef.current);
 
     const { size, height } = computeAutoFit({
       innerHeight: window.innerHeight,
@@ -251,9 +274,16 @@ export function useAutoPageSize(opts: UseAutoPageSizeOptions = {}): UseAutoPageS
       if (!state.ready) setState({ size, height, ready: true });
       return;
     }
+    // Anti-cycle : même géométrie, taille déjà vue qui revient EN MONTANT ⇒ cycle A→B→A dû à
+    // `rowH` qui dépend des lignes rendues : on garde la plus petite (cf. en-tête).
+    const cycle = cycleRef.current;
+    const geom = `${window.innerWidth}x${window.innerHeight}@${Math.round(top)}w${Math.round(rect.width)}|${cycle.content}`;
+    if (cycle.geom !== geom) cycleRef.current = { geom, seen: new Set(), content: cycle.content };
+    else if (size > prev.size && cycle.seen.has(size)) return;
+    cycleRef.current.seen.add(size);
     lastRef.current = { size, height };
     setState({ size, height, ready: true });
-  }, [minRows, rowHeightFallback, state.ready]);
+  }, [minRows, state.ready]);
 
   // Mesure SYNCHRONE avant peinture : au montage et à chaque changement de
   // `revalidateKey` (bascule auto/manuel). Le premier rendu utilise `pageSize`

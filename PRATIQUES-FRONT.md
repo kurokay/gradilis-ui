@@ -94,6 +94,14 @@ pas ici : elles vivent dans la documentation interne de l'écosystème.
   hausse tactile couvrent boutons et champs, rarement les onglets.
   ⚠️ Corollaire : un `sticky` ne sort JAMAIS de son parent — posé sur une liste dont le parent
   fait exactement la même hauteur, il n'a aucune course et ne colle pas.
+- **Taille de page « Auto » (`FittedDataTable` / `useAutoPageSize`) : une colonne de texte libre qui
+  s'enroule rend la hauteur de ligne DÉPENDANTE du nombre de lignes** (payé sur `/deliveries` de
+  magasin, 2026-11-07 : « Maximum update depth exceeded »). En `table-layout: auto`, d'autres lignes
+  élargissent une colonne, un nom passe à la ligne, la 1ʳᵉ rangée grandit (43 → 57 px) et la taille
+  calculée oscillait 13 ↔ 10 sans point fixe. Le socle s'en protège depuis v0.9.6 (repli lu par ref,
+  et une taille déjà vue qui revient en montant sous la même clé n'est plus appliquée), mais la table reste plus
+  lisible avec `noWrap` sur les colonnes de texte libre (fournisseur, n° de document) : la hauteur
+  de ligne redevient une constante.
 - **L'en-tête collant de `mantine-datatable` n'agit que si SA boîte défile** (payé sur le retour
   #207 de magasin, 2026-10-26). La lib pose déjà `position: sticky; top: 0` sur son `thead`, mais il
   s'accroche au viewport de son `ScrollArea` interne : sans hauteur, c'est le DOCUMENT qui défile et
