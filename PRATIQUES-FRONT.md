@@ -166,6 +166,15 @@ pas ici : elles vivent dans la documentation interne de l'écosystème.
   `TouchEvent` maison sans `clientX` donne un `dx` à `NaN`, et `dy > Math.abs(NaN)` est **faux** :
   toute la logique part dans la branche d'abandon, en silence. Le symptôme est une volée de bancs
   existants qui rougissent sur un code pourtant juste — chercher le champ absent, pas la règle.
+- **Un `Drawer` Mantine fermé mais gardé monté (`keepMounted`) n'est pas inerte, et jsdom ne le montre pas**
+  (magasin, 08/11/2026). Fermé, il passe en `Activity hidden` : ses refs se détachent, mais son
+  `<section role=dialog>` reste dans le DOM. Un autre tiroir qui compte « les dialogues au-dessus de moi » refuse
+  alors de se fermer (constaté en recette, invisible aux bancs). `env="test"` saute la Transition, donc ce régime
+  n'existe pas en jsdom : rendre sous `<MantineProvider env="default">` les bancs qui en dépendent, et prouver en
+  navigateur. Ne pas garder un tiroir monté pour conserver un état : rendu conditionnel, état ailleurs. Et ne compter
+  que les dialogues réellement visibles (`checkVisibility`). Un `Drawer` monté DÉJÀ ouvert saute son animation
+  d'entrée : un `useEffect` ne suffit pas (le `Portal` monte en effet de mise en page), attendre une image
+  (`requestAnimationFrame`).
 - Séparer les tests purs (environnement `node`) des tests qui rendent du DOM : plus rapides,
   et la frontière `.test.ts` / `.test.tsx` se maintient seule.
 - Accessibilité : `vitest-axe` sur les composants, passe axe-core sur les écrans ; mesurer le
