@@ -135,6 +135,17 @@ pas ici : elles vivent dans la documentation interne de l'écosystème.
   tombe à 0 dans un flex, et le libellé est `nowrap; text-overflow: clip` — « C'est fait » devient « C'es ».
   En tactile : `min-width: min-content` + libellé `white-space: normal` (coupure entre les mots). ⚠️ Jamais
   `flex-shrink: 0` global : toute rangée de boutons devient incompressible et déborde (mesuré +85 / +173 px).
+- **`TreeSelect` multiple (Mantine 9.7) : Retour arrière sur une recherche VIDE retire la DERNIÈRE valeur**
+  (parfois un parent entier sous `checkedStrategy="parent"`), et son gestionnaire clavier appelle votre
+  `onKeyDown` puis agit SANS regarder `defaultPrevented` : un `preventDefault` ne protège rien. Invisible dès que
+  les pastilles sont masquées (`maxDisplayedValues={0}` + résumé). Contournement : lever un drapeau dans
+  `onKeyDown` (Backspace + recherche vide), le retomber en `queueMicrotask`, et ignorer l'`onChange` qui part
+  pendant ce temps. Même vigilance sur les autres `Combobox` multi (`MultiSelect`, `TagsInput`) avant de
+  masquer leurs pastilles (magasin, retour #220, 2026-11-17).
+- **Un champ multiple à pastilles enroule et coûte des lignes de tableau** : `maxDisplayedValues` borne le
+  NOMBRE de pastilles, pas leur largeur. Au-dessus d'un tableau auto-ajusté, préférer un résumé texte sur UNE
+  ligne (`text-overflow: ellipsis`, « +N » dans un élément à part pour ne jamais être coupé) et la liste
+  complète en infobulle — mesuré au navigateur : 30 px contre 54 px et une ligne de données perdue à 1366×768.
 
 ## 3. Tests front
 
