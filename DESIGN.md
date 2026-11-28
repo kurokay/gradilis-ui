@@ -29,7 +29,7 @@ introduire de styles dépendant du mode sombre.
 
 | ✅ Do | ❌ Don't |
 |---|---|
-| Inter (UI) et JetBrains Mono (chiffres/montants) via le thème — déjà câblés | Importer une autre fonte, ou Roca/Acumin (marque print/magasin, hors UI apps) |
+| **Source Sans 3** (UI, depuis la v0.9.7 — choix de Lucas du 2026-11-28, à la place d'Inter) et JetBrains Mono (code) via le thème ; l'app charge `@fontsource-variable/source-sans-3` (famille déclarée `"Source Sans 3 Variable"`, premier nom de la pile) | Importer une autre fonte sans décision de charte ; Roca/Acumin (marque print/magasin, hors UI apps) ; une pile qui commence par un nom qu'AUCUNE `@font-face` chargée ne déclare (cas d'Inter jusqu'en v0.9.6 : rendu en police système, en silence) |
 | Chiffres alignés : composant **`<Num>`** (tabular-nums) dans tableaux, KPI, totaux | `<Text>` nu pour des colonnes de nombres, ou `fontVariantNumeric` re-déclaré à la main |
 | Tout formatage FR via **`@gradilis/ui/format`** : `formatDate`, `formatNumber`, `formatEUR`, `formatQuantite`, `formatPourcent`, `dataTableTextesFR` | `new Intl.…` hors de `src/format/` (lint), `toLocaleString`, formatage à la main (`x.toFixed(2) + ' €'`) |
 | Base dense métier : 14 px (`fontSizes.sm`, défaut des composants), graisses 400/500/600 | Tailles/graisses en dur |

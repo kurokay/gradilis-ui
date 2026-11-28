@@ -28,6 +28,19 @@ pas ici : elles vivent dans la documentation interne de l'écosystème.
   `configureNotify`, `GradilisLabelsProvider`, props d'injection) ou **s'améliore dans le
   socle**. Une copie locale « le temps de » diverge : si une app garde exceptionnellement une
   copie, toute évolution générique de cette copie doit être reportée dans le socle.
+- **L'app CHARGE la police, le socle ne fait que la NOMMER** (`@fontsource-variable/source-sans-3`
+  importé dans le `main.tsx` de l'app depuis la v0.9.7). ⚠️⚠️ Le premier nom de la pile doit être
+  celui que déclare la `@font-face` chargée (`"Source Sans 3 Variable"`, pas `"Source Sans 3"`) :
+  jusqu'à la v0.9.6 la pile commençait par `Inter` alors que `@fontsource-variable/inter` déclare
+  `'Inter Variable'`, et le magasin s'affichait dans la police du SYSTÈME sans aucun signal. Vérifier
+  au navigateur, pas au code : `document.fonts.check('16px "Source Sans 3 Variable"')` et la police
+  calculée d'un texte.
+- **`index.html` et Vite : `vite-ignore` sur tout `<link href>` construit à la main** (route d'API,
+  adresse calculée). Vite traite ces `href` comme des assets et, EN DEV, leur ajoute la base une
+  seconde fois (`/proxy/6002/proxy/6002/…`), même après `%BASE_URL%` ; `vite-ignore` est retiré du
+  HTML et laisse l'adresse telle quelle, en dev comme au build. Le vérifier sur le HTML TRANSFORMÉ
+  par Vite (`createServer` puis `transformIndexHtml`), jamais sur le seul `dist/` : le build ne
+  montre pas le défaut (magasin, lot F du chantier push, 2026-11-28).
 
 ## 2. Écrans et composants
 

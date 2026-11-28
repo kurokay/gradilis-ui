@@ -44,7 +44,8 @@ export interface GradilisThemeTokens {
   primaryColor: string;
   /** Rampes d'identité de la marque (nombre/noms libres). Ex. olive+terracotta+brique+crème, ou vert+lime+brun. */
   brandRamps: Record<string, MantineColorsTuple>;
-  /** Piles de polices (optionnel — défauts Inter / JetBrains Mono). */
+  /** Piles de polices (optionnel — défauts Source Sans 3 / JetBrains Mono). L'app CHARGE la police
+   * elle-même (`@fontsource-variable/source-sans-3`) : le socle ne fait que la NOMMER. */
   fonts?: {
     body?: string;
     monospace?: string;
@@ -52,10 +53,15 @@ export interface GradilisThemeTokens {
   };
 }
 
+// ⚠️⚠️ Le PREMIER nom est celui que déclare le paquet @fontsource-variable chargé par l'app
+// (`'Source Sans 3 Variable'`), jamais le nom « commercial » seul : jusqu'à la v0.9.6 la pile
+// commençait par `Inter` alors que `@fontsource-variable/inter` déclare `'Inter Variable'` —
+// aucune `@font-face` ne portait ce nom, et l'app s'affichait dans la police du SYSTÈME sans que
+// rien ne le signale. `"Source Sans 3"` suit, pour une police installée localement.
 const DEFAULT_FONTS = {
-  body: 'Inter, "IBM Plex Sans", system-ui, -apple-system, sans-serif',
+  body: '"Source Sans 3 Variable", "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif',
   monospace: '"JetBrains Mono", ui-monospace, SFMono-Regular, monospace',
-  headings: 'Inter, system-ui, sans-serif',
+  headings: '"Source Sans 3 Variable", "Source Sans 3", system-ui, sans-serif',
 } as const;
 
 /** Rampes sémantiques FIGÉES du socle, sous les noms canoniques FR. */

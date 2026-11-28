@@ -129,7 +129,7 @@ petit banc Vite (`visual/`, jamais publié — voir `visual/README.md`).
 - les interactions (survol, focus, drag du plateau spatial, tri de table) —
   seul l'état initial de chaque section est capturé ;
 - toute app consommatrice (ses propres écrans, ses propres tokens de marque) ;
-- **les polices** : Inter (référencée par défaut par le socle) n'est ni une
+- **les polices** : Source Sans 3 (référencée par défaut par le socle depuis la v0.9.7) n'est ni une
   police système ni une dépendance de ce paquet ; le banc épingle une pile
   explicite et INSTALLÉE sur la machine qui régénère (`visual/brands.ts`) pour
   que deux runs consécutifs SUR CETTE MACHINE soient identiques — mais les
