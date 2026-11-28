@@ -169,6 +169,13 @@ petit banc Vite (`visual/`, jamais publié — voir `visual/README.md`).
 
 ## Journal des versions
 
+- **v0.9.8** — thème : `cursorType: 'pointer'`. Depuis Mantine 9.8.1, le CSS de `Button`, `ActionIcon`,
+  `Anchor`, `UnstyledButton`, `SegmentedControl`… ne porte plus `cursor: pointer` : il lit
+  `var(--mantine-cursor-type)`, que le thème par défaut règle sur `'default'`. Sans ce réglage, une app
+  qui monte en 9.8 perd la main au survol de tous ses boutons et liens, sans qu'aucun test ne le voie.
+  Cases à cocher, radios et interrupteurs prennent eux aussi la main. `GRADILIS_UI_VERSION` réalignée
+  (elle était restée à `0.9.6` dans la v0.9.7). Action dans les apps : aucune ; une app qui avait posé
+  `cursorType` dans son propre thème peut le retirer.
 - **v0.9.6** — `useAutoPageSize` : plus de « Maximum update depth exceeded » quand la hauteur de ligne
   dépend du nombre de lignes (cellule qui s'enroule en `table-layout: auto`, magasin `/deliveries` :
   taille 13 ↔ 10 sans point fixe). (1) `rowHeightFallback` se lit par une ref : persister `onRowHeight`

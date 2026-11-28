@@ -180,6 +180,17 @@ export function createGradilisTheme(tokens: GradilisThemeTokens): MantineThemeOv
     variantColorResolver: gradilisVariantColors,
     // a11y : respecte `prefers-reduced-motion` (WCAG 2.3.3).
     respectReducedMotion: true,
+    // ⚠️⚠️ La MAIN au survol de ce qui se clique — à DIRE ici, Mantine ne la donne plus seul.
+    // Jusqu'en 9.7, `Button`, `ActionIcon`, `Anchor`, `UnstyledButton`, `SegmentedControl`,
+    // `Accordion`, `Pagination`, `Chip`… écrivaient `cursor: pointer` en dur dans leur CSS.
+    // Depuis 9.8.1 (« Fix `theme.cursorType` not affecting some components »), 29 feuilles
+    // lisent `var(--mantine-cursor-type)`, dont le défaut du thème est `'default'` : une app
+    // qui monte en 9.8 sans ce réglage voit TOUS ses boutons et liens passer à la flèche, sous
+    // `tsc` et des bancs verts (jsdom n'applique aucun CSS). Mesuré sur le magasin le
+    // 2026-11-28. Effet de bord assumé : cases à cocher, radios et interrupteurs, qui lisaient
+    // déjà la variable et montraient la flèche, prennent eux aussi la main. Sans effet sous
+    // Mantine < 9.8.1 pour les composants à valeur en dur (ils avaient déjà la main).
+    cursorType: 'pointer',
 
     colors: {
       ...tokens.brandRamps,

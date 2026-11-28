@@ -21,6 +21,19 @@ pas ici : elles vivent dans la documentation interne de l'écosystème.
 - **Côté socle** : borner chaque peer à la MAJEURE (`>=x.y.0 <X+1`), jamais `~x.y.0` — un peer
   étroit fige la version installée dans l'app même si sa propre plage est plus large, et chaque
   correctif de la lib devient alors un tag du socle.
+- ⚠️⚠️ **Monter Mantine : le lock peut garder DEUX Mantine, et la montée peut retirer un style que
+  personne ne teste** (magasin, 9.7.4 → 9.8.3, 2026-11-28). (1) `npm install` comme `npm update`
+  laissaient `@mantine/core` et `hooks` à l'ANCIENNE version à la racine (plage encore satisfaite pour
+  `mantine-datatable`) et nichaient la nouvelle sous le workspace : deux `MantineProvider`, donc un
+  thème qui n'atteint plus les composants du socle. Remède mesuré : retirer du lock toutes les entrées
+  `/@mantine/`, puis `npm install --package-lock-only`, et lire `npm ls @mantine/core --all` (une seule
+  version, aucune ligne nichée) AVANT d'installer. (2) Lire le DIFF des feuilles CSS de la lib entre les
+  deux versions (`diff` sur `node_modules/@mantine/core/styles/*.css`), pas seulement les notes de
+  version : « Fix `theme.cursorType` not affecting some components » voulait dire « vos boutons perdent
+  la main » (`cursorType` est posé par le socle depuis la v0.9.8). `tsc` et jsdom ne voient aucun CSS :
+  ce genre de régression ne se constate qu'au navigateur ou dans le diff des feuilles. (3) Une note
+  « nouveauté x.y.0 » ne dit pas ce qui change CHEZ VOUS : plusieurs « nouveautés 9.8.0 » étaient déjà
+  dans le 9.7.4 installé — comparer les fichiers `esm/` des deux arbres avant d'écrire un plan.
 - Vérifier `node -v` **avant** tout `npm install` : un npm plus ancien que celui du lockfile peut
   le réécrire (perte de champs, dépendances natives mal résolues).
 - Importer le routeur depuis **`react-router`**, jamais `react-router-dom`.
