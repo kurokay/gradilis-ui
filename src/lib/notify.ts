@@ -23,7 +23,7 @@
  *   depuis l'app de référence, avec l'issue `'warning'` de `resolve`).
  */
 import { createElement } from 'react';
-import { notifications } from '@mantine/notifications';
+import { notifications, notificationsStore } from '@mantine/notifications';
 import type { NotificationData } from '@mantine/notifications';
 import {
   IconCheck,
@@ -158,21 +158,43 @@ const closeButton = (opts?: NotifyOptions): Pick<NotificationData, 'closeButtonP
  * l'ISSUE réelle.
  */
 /**
- * Déduplication des toasts IDENTIQUES (v0.9.9 — critique UI/UX du magasin, 2026-11-29 : une seule
- * panne produisait un toast par requête échouée, deux ou trois « Erreur — Erreur interne » empilés
- * qui recouvraient au téléphone le titre et le geste principal).
+ * Déduplication des toasts IDENTIQUES en RAFALE (v0.9.9 — critique UI/UX du magasin, 2026-11-29 :
+ * une seule panne produisait un toast par requête échouée, deux ou trois « Erreur — Erreur
+ * interne » empilés qui recouvraient au téléphone le titre et le geste principal).
  *
- * Un toast dont le message est une CHAÎNE reçoit un `id` dérivé de son niveau, de son titre et de
- * son message ; or Mantine IGNORE un `show` dont l'`id` est déjà affiché ou en file
- * (`notifications.store`). Tant que le premier est visible, un second identique n'apparaît donc
- * pas ; une fois fermé, le même texte peut revenir.
- * - Un `id` passé par l'appelant prime toujours (`...opts` après).
+ * Un toast dont le message est une CHAÎNE n'est pas reposé si le MÊME (niveau, titre, message) a
+ * été posé il y a moins de `DEDUP_WINDOW_MS` ET qu'il est encore là (affiché ou en file) : la
+ * rafale d'une panne tient dans ce délai. Au-delà,
+ * un nouveau toast part, avec son propre `id` — ⚠️ un nouvel essai qui échoue à l'identique
+ * quelques secondes plus tard DOIT se voir (revue du lot : dédoublonner tant que le premier est
+ * affiché faisait disparaître l'échec d'un second clic, et perdait ses options).
+ * - Un `id` passé par l'appelant prime : aucune déduplication (il gère lui-même son toast).
  * - Un message non textuel (nœud React) n'est jamais dédoublonné : on ne sait pas le comparer.
- * - Deux toasts de niveaux ou de titres différents restent distincts.
  */
-function dedupId(level: string, title: unknown, message: React.ReactNode): Pick<NotificationData, 'id'> {
-  if (typeof message !== 'string') return {};
-  return { id: `dup:${level}:${typeof title === 'string' ? title : ''}:${message}` };
+const DEDUP_WINDOW_MS = 1500;
+const lastShown = new Map<string, { at: number; id: string }>();
+
+function isPresent(id: string): boolean {
+  const { notifications: shown, queue } = notificationsStore.getState();
+  return shown.some((n) => n.id === id) || queue.some((n) => n.id === id);
+}
+
+function showDedup(level: string, data: NotificationData, opts?: NotifyOptions): string {
+  if (opts?.id != null || typeof data.message !== 'string') return notifications.show(data);
+  const key = `${level}|${typeof data.title === 'string' ? data.title : ''}|${data.message}`;
+  const now = Date.now();
+  const prev = lastShown.get(key);
+  // Supprimé seulement si le précédent est ENCORE là (affiché ou en file) : un toast fermé, ou un
+  // magasin vidé (`notifications.clean()`, entre deux tests), ne retient rien.
+  if (prev && now - prev.at < DEDUP_WINDOW_MS && isPresent(prev.id)) return prev.id;
+  const id = notifications.show({ id: `dup-${notifyId()}`, ...data });
+  lastShown.set(key, { at: now, id });
+  return id;
+}
+
+/** Tests : oublie les toasts récents (la fenêtre de déduplication vit au niveau du module). */
+export function resetNotifyDedup(): void {
+  lastShown.clear();
 }
 
 const PRIORITY_ERROR = 2;
@@ -183,7 +205,7 @@ const PRIORITY_DEFAULT = 0;
 export const notify = {
   /** Succès (vert sémantique + IconCheck, annonce polie `role="status"`). */
   success(message: React.ReactNode, opts?: NotifyOptions): string {
-    return notifications.show({ color: colors.success, icon: icon(IconCheck), role: 'status', priority: PRIORITY_DEFAULT, message, ...dedupId('success', opts?.title, message), ...opts, ...closeButton(opts) });
+    return showDedup('success', { color: colors.success, icon: icon(IconCheck), role: 'status', priority: PRIORITY_DEFAULT, message, ...opts, ...closeButton(opts) }, opts);
   },
 
   /**
@@ -194,7 +216,7 @@ export const notify = {
    */
   error(err: unknown, fallback = 'Une erreur est survenue', opts?: NotifyOptions): string {
     const message = typeof err === 'string' ? err : errorMessage(err, fallback);
-    return notifications.show({
+    return showDedup('error', {
       color: colors.error,
       title: 'Erreur',
       icon: icon(IconX),
@@ -202,20 +224,19 @@ export const notify = {
       autoClose: 8000,
       priority: PRIORITY_ERROR,
       message,
-      ...dedupId('error', opts?.title ?? 'Erreur', message),
       ...opts,
       ...closeButton(opts),
-    });
+    }, opts);
   },
 
   /** Information neutre (ardoise + IconInfoCircle, annonce polie `role="status"`). */
   info(message: React.ReactNode, opts?: NotifyOptions): string {
-    return notifications.show({ color: colors.info, icon: icon(IconInfoCircle), role: 'status', priority: PRIORITY_DEFAULT, message, ...dedupId('info', opts?.title, message), ...opts, ...closeButton(opts) });
+    return showDedup('info', { color: colors.info, icon: icon(IconInfoCircle), role: 'status', priority: PRIORITY_DEFAULT, message, ...opts, ...closeButton(opts) }, opts);
   },
 
   /** Avertissement (ambre + IconAlertTriangle, annonce assertive `role="alert"`). */
   warning(message: React.ReactNode, opts?: NotifyOptions): string {
-    return notifications.show({ color: colors.warning, icon: icon(IconAlertTriangle), role: 'alert', priority: PRIORITY_WARNING, message, ...dedupId('warning', opts?.title, message), ...opts, ...closeButton(opts) });
+    return showDedup('warning', { color: colors.warning, icon: icon(IconAlertTriangle), role: 'alert', priority: PRIORITY_WARNING, message, ...opts, ...closeButton(opts) }, opts);
   },
 
   /**

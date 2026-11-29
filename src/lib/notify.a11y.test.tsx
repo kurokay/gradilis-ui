@@ -123,3 +123,16 @@ describe('notify — bouton de fermeture nommé', () => {
     screen.getByRole('button', { name: 'Masquer' });
   });
 });
+
+// v0.9.9 — sur le VRAI magasin de Mantine (aucun espion) : une rafale identique ne pose qu'UN toast.
+describe('notify — rafale identique, rendu réel', () => {
+  it('deux erreurs identiques coup sur coup : un seul toast à l’écran', () => {
+    afficher(() => { notify.error('Erreur interne'); notify.error('Erreur interne'); });
+    expect(screen.getAllByText('Erreur interne')).toHaveLength(1);
+  });
+  it('deux textes différents : deux toasts', () => {
+    afficher(() => { notify.error('Ventes non chargées'); notify.error('Pertes non chargées'); });
+    expect(screen.getAllByText('Ventes non chargées')).toHaveLength(1);
+    expect(screen.getAllByText('Pertes non chargées')).toHaveLength(1);
+  });
+});

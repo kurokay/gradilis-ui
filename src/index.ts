@@ -86,6 +86,7 @@ export { StatusScreen, type StatusScreenProps } from './components/StatusScreen.
 export { PageSkeleton, type PageSkeletonProps } from './components/PageSkeleton.js';
 export {
   notify,
+  resetNotifyDedup,
   errorMessage,
   NOTIFICATIONS_PROVIDER_PROPS,
   configureNotify,

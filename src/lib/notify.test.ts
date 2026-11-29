@@ -5,14 +5,15 @@
  * `notifications.show`/`update`) : c'est elle qui décide de l'ordre au-delà de la
  * limite de toasts, et la vérifier en DOM exigerait de saturer un provider.
  */
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
-import { notifications } from '@mantine/notifications';
-import { configureNotify, notify } from './notify.js';
+import { notifications, notificationsStore } from '@mantine/notifications';
+import { configureNotify, notify, resetNotifyDedup } from './notify.js';
 
 afterEach(() => {
   vi.restoreAllMocks();
   configureNotify({});
+  resetNotifyDedup(); // la fenêtre de déduplication vit au niveau du module
 });
 
 const spyShow = () => vi.spyOn(notifications, 'show').mockImplementation((d) => d.id ?? 'x');
@@ -131,36 +132,63 @@ describe('notify.promise', () => {
   });
 });
 
-describe('notify — déduplication des toasts identiques (v0.9.9)', () => {
-  it('même niveau, même texte : même `id` (Mantine ignore le second tant que le premier est affiché)', () => {
+describe('notify — déduplication des toasts identiques en rafale (v0.9.9)', () => {
+  beforeEach(() => { resetNotifyDedup(); vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-11-29T10:00:00Z')); });
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('même texte dans la rafale (< 1,5 s), le premier encore affiché : UN seul toast posé', () => {
+    const show = spyShow();
+    vi.spyOn(notificationsStore, 'getState').mockReturnValue({ notifications: [{ id: 'dup-x', message: '' }], queue: [] } as never);
+    show.mockImplementation(() => 'dup-x');
+    notify.error('Erreur interne');
+    vi.setSystemTime(new Date('2026-11-29T10:00:00.400Z'));
+    notify.error('Erreur interne');
+    expect(show).toHaveBeenCalledTimes(1);
+  });
+  it('⚠️ même texte APRÈS la fenêtre (un nouvel essai qui échoue) : un nouveau toast se voit', () => {
     const show = spyShow();
     notify.error('Erreur interne');
+    vi.setSystemTime(new Date('2026-11-29T10:00:07.500Z'));
     notify.error('Erreur interne');
-    expect(payload(show, 0).id).toBe(payload(show, 1).id);
+    expect(show).toHaveBeenCalledTimes(2);
+    expect(payload(show, 0).id).not.toBe(payload(show, 1).id);
   });
-  it('niveaux, titres ou textes différents : `id` distincts', () => {
+  it('niveaux, titres ou textes différents : tous posés', () => {
     const show = spyShow();
     notify.error('Erreur interne');
     notify.warning('Erreur interne');
     notify.error('Erreur interne', undefined, { title: 'Ventes non chargées' });
     notify.error('Autre chose');
-    const ids = show.mock.calls.map((c) => (c[0] as { id?: string }).id);
-    expect(new Set(ids).size).toBe(4);
+    expect(show).toHaveBeenCalledTimes(4);
   });
-  it('un `id` passé par l’appelant prime ; un message non textuel n’est pas dédoublonné', () => {
+  it('un `id` passé par l’appelant : jamais dédoublonné ; un message non textuel non plus', () => {
     const show = spyShow();
     notify.success('Enregistré', { id: 'mien' });
+    notify.success('Enregistré', { id: 'mien' });
     notify.info(createElement('b', null, 'gras'));
+    notify.info(createElement('b', null, 'gras'));
+    expect(show).toHaveBeenCalledTimes(4);
     expect(payload(show, 0).id).toBe('mien');
-    expect(payload(show, 1).id).toBeUndefined();
   });
   it('une erreur d’API : le message EXTRAIT sert de clé', () => {
     const show = spyShow();
+    vi.spyOn(notificationsStore, 'getState').mockReturnValue({ notifications: [{ id: 'dup-x', message: '' }], queue: [] } as never);
+    show.mockImplementation(() => 'dup-x');
     const err = { response: { data: { error: 'Sélectionnez un magasin' } } };
     notify.error(err, 'repli');
     notify.error(err, 'repli');
-    expect(payload(show, 0).id).toBe(payload(show, 1).id);
-    expect(String(payload(show, 0).id)).toContain('Sélectionnez un magasin');
+    expect(show).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('notify — un toast FERMÉ ne retient rien (v0.9.9)', () => {
+  beforeEach(() => resetNotifyDedup());
+  it('même texte dans la fenêtre, mais le premier n’est plus là : reposé', () => {
+    const show = spyShow();
+    vi.spyOn(notificationsStore, 'getState').mockReturnValue({ notifications: [], queue: [] } as never);
+    notify.error('Erreur interne');
+    notify.error('Erreur interne');
+    expect(show).toHaveBeenCalledTimes(2);
   });
 });
 
