@@ -68,6 +68,13 @@ pas ici : elles vivent dans la documentation interne de l'écosystème.
   pas ce qui a été lu. Une panne se rejoue donc deux fois : serveur en erreur, puis réseau coupé
   (`onlineManager.setOnline(false)` en test). Payé dans magasin sur 48 pages (critique UI/UX de
   novembre 2026 ; patron `lib/queryRead.ts`, garde de source `emptyStateSaysFailure.guard.test.ts`).
+- **Un écran écrit la période que le serveur a SERVIE, pas celle de son champ** : quand une route
+  rogne la période demandée (horizon de lecture d'un rôle, plafond d'historique) et rend la période
+  couverte, l'afficher telle quelle et dire l'écart (« Votre accès ne lit pas avant le … »). Écrire la
+  période demandée au-dessus de chiffres partiels annonce « un mois » sur une semaine. ⚠️ Ne
+  comparer que la période servie et la demande QUI L'A PRODUITE : pendant une relecture, l'état
+  porte encore la réponse précédente, et la mention s'afficherait à tort à qui élargit sa période.
+  Payé dans magasin sur trois écrans (critique UI/UX de novembre 2026, `ServedPeriodNote`).
 - **Rien d'interactif dans la zone vide d'un tableau `mantine-datatable`, et l'état d'erreur se rend
   À LA PLACE du tableau** (`échec ? <ErrorState/> : <FittedDataTable/>`). Cette zone porte
   `pointer-events: none`, qui s'HÉRITE, et `overflow: hidden` : un bouton passé dans `emptyState`
