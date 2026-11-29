@@ -196,6 +196,17 @@ pas ici : elles vivent dans la documentation interne de l'écosystème.
   NOMBRE de pastilles, pas leur largeur. Au-dessus d'un tableau auto-ajusté, préférer un résumé texte sur UNE
   ligne (`text-overflow: ellipsis`, « +N » dans un élément à part pour ne jamais être coupé) et la liste
   complète en infobulle — mesuré au navigateur : 30 px contre 54 px et une ligne de données perdue à 1366×768.
+- **Une saisie incomplète se dit sur le CHAMP, jamais dans un toast titré « Erreur »** : un formulaire à
+  lignes refusé par « Chaque ligne : produit et quantité > 0 », en haut de l'écran, ne dit ni quelle ligne
+  ni quoi faire, et au téléphone le toast s'est fermé avant qu'on ait trouvé la ligne. Règle : une ligne
+  ENTIÈREMENT vide est ignorée (un « Ajouter » de trop) ; une ligne commencée et incomplète met ses champs
+  manquants en rouge avec leur message, l'écran défile jusqu'à la première et y pose le curseur, et UN avis
+  ORANGE (il manque une saisie, rien n'a échoué) la nomme (« Ligne 4 : indiquez une quantité »). Un champ
+  de quantité s'ouvre VIDE, jamais à 0 si 0 est refusé (magasin, critique UI/UX C9, 2026-11-29).
+- **Un échec de lecture se dit UNE fois** : un écran qui rend déjà un bloc d'échec (« Lecture impossible »,
+  bandeau) ne pose pas de toast en plus — le bloc s'annonce lui-même (`role="alert"`). Et `notify` (≥ 0.9.9)
+  fusionne deux toasts au texte identique : une panne qui fait échouer trois requêtes ne les empile plus
+  sur le titre au téléphone.
 
 ## 3. Tests front
 
