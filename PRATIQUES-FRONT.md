@@ -60,6 +60,23 @@ pas ici : elles vivent dans la documentation interne de l'écosystème.
 - **Toute requête a trois états, pas deux** : chargement, échec, données. `disabled={!data}`
   confond l'échec avec le chargement et laisse un bouton grisé sans explication. Chaque écran
   rend en plus les états vide et partiel (`DESIGN.md` §5).
+- **Un état vide ne se rend qu'après une lecture RÉUSSIE, et « pas d'erreur » n'est pas « réussi »** :
+  une liste qui vaut `[]` par défaut et un écran qui ne lit que `data` et `isLoading` affichent
+  « Aucun … » sur une panne. Et hors connexion, TanStack Query (`networkMode: 'online'`, son défaut)
+  met la requête en PAUSE : ni `isLoading`, ni `isError`. Le prédicat à tester est « rien en main »
+  = `isLoadingError || (isPending && isPaused)` ; une RELECTURE en échec garde `data`, on n'efface
+  pas ce qui a été lu. Une panne se rejoue donc deux fois : serveur en erreur, puis réseau coupé
+  (`onlineManager.setOnline(false)` en test). Payé dans magasin sur 48 pages (critique UI/UX de
+  novembre 2026 ; patron `lib/queryRead.ts`, garde de source `emptyStateSaysFailure.guard.test.ts`).
+- **Rien d'interactif dans la zone vide d'un tableau `mantine-datatable`, et l'état d'erreur se rend
+  À LA PLACE du tableau** (`échec ? <ErrorState/> : <FittedDataTable/>`). Cette zone porte
+  `pointer-events: none`, qui s'HÉRITE, et `overflow: hidden` : un bouton passé dans `emptyState`
+  s'affiche, prend le focus au clavier, et ne reçoit aucun clic ; un bloc plus haut que le tableau
+  vide y est rogné. Dans magasin, « Réinitialiser les filtres » était mort depuis sa création. Si un
+  état vide doit porter une action : `.mantine-datatable-empty-state[data-active] > * {
+  pointer-events: auto }` — `[data-active]` obligatoire, la bibliothèque rend ce contenu en
+  permanence, à opacité nulle quand le tableau a des lignes. ⚠️ Invisible aux tests unitaires
+  (happy-dom n'applique pas la feuille de style) : un clic dans un vrai navigateur, ou rien.
 - **Mantine ne rejette pas une couleur inconnue du thème** : `color="nomAbsent"` devient une
   valeur CSS invalide, ignorée sans erreur ni warning. N'utiliser que les rampes enregistrées
   par le thème (sémantiques du socle ou rampes de marque de l'app).
