@@ -169,6 +169,12 @@ petit banc Vite (`visual/`, jamais publié — voir `visual/README.md`).
 
 ## Journal des versions
 
+- **v0.9.9** — `notify` : deux toasts IDENTIQUES n'en font qu'un. Un toast dont le message est une
+  chaîne reçoit un `id` dérivé de son niveau, de son titre et de son message ; Mantine ignore un
+  `show` dont l'`id` est déjà affiché. Une panne qui fait échouer trois requêtes ne pose plus trois
+  « Erreur — Erreur interne » empilés sur le titre (constat au téléphone, critique UI/UX du magasin,
+  2026-11-29). Un `id` passé par l'appelant prime ; un message non textuel n'est pas dédoublonné.
+  Action dans les apps : aucune.
 - **v0.9.8** — thème : `cursorType: 'pointer'`. Depuis Mantine 9.8.1, le CSS de `Button`, `ActionIcon`,
   `Anchor`, `UnstyledButton`, `SegmentedControl`… ne porte plus `cursor: pointer` : il lit
   `var(--mantine-cursor-type)`, que le thème par défaut règle sur `'default'`. Sans ce réglage, une app

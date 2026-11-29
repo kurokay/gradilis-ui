@@ -6,6 +6,7 @@
  * limite de toasts, et la vérifier en DOM exigerait de saturer un provider.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createElement } from 'react';
 import { notifications } from '@mantine/notifications';
 import { configureNotify, notify } from './notify.js';
 
@@ -129,3 +130,37 @@ describe('notify.promise', () => {
     expect(seen).toEqual([]);
   });
 });
+
+describe('notify — déduplication des toasts identiques (v0.9.9)', () => {
+  it('même niveau, même texte : même `id` (Mantine ignore le second tant que le premier est affiché)', () => {
+    const show = spyShow();
+    notify.error('Erreur interne');
+    notify.error('Erreur interne');
+    expect(payload(show, 0).id).toBe(payload(show, 1).id);
+  });
+  it('niveaux, titres ou textes différents : `id` distincts', () => {
+    const show = spyShow();
+    notify.error('Erreur interne');
+    notify.warning('Erreur interne');
+    notify.error('Erreur interne', undefined, { title: 'Ventes non chargées' });
+    notify.error('Autre chose');
+    const ids = show.mock.calls.map((c) => (c[0] as { id?: string }).id);
+    expect(new Set(ids).size).toBe(4);
+  });
+  it('un `id` passé par l’appelant prime ; un message non textuel n’est pas dédoublonné', () => {
+    const show = spyShow();
+    notify.success('Enregistré', { id: 'mien' });
+    notify.info(createElement('b', null, 'gras'));
+    expect(payload(show, 0).id).toBe('mien');
+    expect(payload(show, 1).id).toBeUndefined();
+  });
+  it('une erreur d’API : le message EXTRAIT sert de clé', () => {
+    const show = spyShow();
+    const err = { response: { data: { error: 'Sélectionnez un magasin' } } };
+    notify.error(err, 'repli');
+    notify.error(err, 'repli');
+    expect(payload(show, 0).id).toBe(payload(show, 1).id);
+    expect(String(payload(show, 0).id)).toContain('Sélectionnez un magasin');
+  });
+});
+

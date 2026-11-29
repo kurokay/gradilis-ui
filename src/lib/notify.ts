@@ -157,6 +157,24 @@ const closeButton = (opts?: NotifyOptions): Pick<NotificationData, 'closeButtonP
  * jamais avoir démarré). `resolve()` ramène ensuite la priorité à celle de
  * l'ISSUE réelle.
  */
+/**
+ * Déduplication des toasts IDENTIQUES (v0.9.9 — critique UI/UX du magasin, 2026-11-29 : une seule
+ * panne produisait un toast par requête échouée, deux ou trois « Erreur — Erreur interne » empilés
+ * qui recouvraient au téléphone le titre et le geste principal).
+ *
+ * Un toast dont le message est une CHAÎNE reçoit un `id` dérivé de son niveau, de son titre et de
+ * son message ; or Mantine IGNORE un `show` dont l'`id` est déjà affiché ou en file
+ * (`notifications.store`). Tant que le premier est visible, un second identique n'apparaît donc
+ * pas ; une fois fermé, le même texte peut revenir.
+ * - Un `id` passé par l'appelant prime toujours (`...opts` après).
+ * - Un message non textuel (nœud React) n'est jamais dédoublonné : on ne sait pas le comparer.
+ * - Deux toasts de niveaux ou de titres différents restent distincts.
+ */
+function dedupId(level: string, title: unknown, message: React.ReactNode): Pick<NotificationData, 'id'> {
+  if (typeof message !== 'string') return {};
+  return { id: `dup:${level}:${typeof title === 'string' ? title : ''}:${message}` };
+}
+
 const PRIORITY_ERROR = 2;
 const PRIORITY_LOADING = PRIORITY_ERROR;
 const PRIORITY_WARNING = 1;
@@ -165,7 +183,7 @@ const PRIORITY_DEFAULT = 0;
 export const notify = {
   /** Succès (vert sémantique + IconCheck, annonce polie `role="status"`). */
   success(message: React.ReactNode, opts?: NotifyOptions): string {
-    return notifications.show({ color: colors.success, icon: icon(IconCheck), role: 'status', priority: PRIORITY_DEFAULT, message, ...opts, ...closeButton(opts) });
+    return notifications.show({ color: colors.success, icon: icon(IconCheck), role: 'status', priority: PRIORITY_DEFAULT, message, ...dedupId('success', opts?.title, message), ...opts, ...closeButton(opts) });
   },
 
   /**
@@ -184,6 +202,7 @@ export const notify = {
       autoClose: 8000,
       priority: PRIORITY_ERROR,
       message,
+      ...dedupId('error', opts?.title ?? 'Erreur', message),
       ...opts,
       ...closeButton(opts),
     });
@@ -191,12 +210,12 @@ export const notify = {
 
   /** Information neutre (ardoise + IconInfoCircle, annonce polie `role="status"`). */
   info(message: React.ReactNode, opts?: NotifyOptions): string {
-    return notifications.show({ color: colors.info, icon: icon(IconInfoCircle), role: 'status', priority: PRIORITY_DEFAULT, message, ...opts, ...closeButton(opts) });
+    return notifications.show({ color: colors.info, icon: icon(IconInfoCircle), role: 'status', priority: PRIORITY_DEFAULT, message, ...dedupId('info', opts?.title, message), ...opts, ...closeButton(opts) });
   },
 
   /** Avertissement (ambre + IconAlertTriangle, annonce assertive `role="alert"`). */
   warning(message: React.ReactNode, opts?: NotifyOptions): string {
-    return notifications.show({ color: colors.warning, icon: icon(IconAlertTriangle), role: 'alert', priority: PRIORITY_WARNING, message, ...opts, ...closeButton(opts) });
+    return notifications.show({ color: colors.warning, icon: icon(IconAlertTriangle), role: 'alert', priority: PRIORITY_WARNING, message, ...dedupId('warning', opts?.title, message), ...opts, ...closeButton(opts) });
   },
 
   /**
