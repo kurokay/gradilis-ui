@@ -203,6 +203,12 @@ pas ici : elles vivent dans la documentation interne de l'écosystème.
   manquants en rouge avec leur message, l'écran défile jusqu'à la première et y pose le curseur, et UN avis
   ORANGE (il manque une saisie, rien n'a échoué) la nomme (« Ligne 4 : indiquez une quantité »). Un champ
   de quantité s'ouvre VIDE, jamais à 0 si 0 est refusé (magasin, critique UI/UX C9, 2026-11-29).
+- **Un écran ne propose pas un geste que le serveur refuse** : « Supprimer » sur une ligne utilisée, un
+  bouton « Enregistrer et envoyer » qui n'envoie rien, « sauvegardé » qui remet l'ancienne valeur. Le geste
+  refusé reste visible, GRISÉ, avec sa raison ÉCRITE et le geste possible (une infobulle ne se lit pas au
+  téléphone) ; la règle se lit sur ce que le serveur sert (compteur d'usage, motif de refus servi par la MÊME
+  fonction que le 409), jamais recalculée ; donnée absente ⇒ geste offert, le serveur reste juge (magasin,
+  critique UI/UX C4, 2026-11-29).
 - **Un échec de lecture se dit UNE fois** : un écran qui rend déjà un bloc d'échec (« Lecture impossible »,
   bandeau) ne pose pas de toast en plus — le bloc s'annonce lui-même (`role="alert"`). Et `notify` (≥ 0.9.9)
   ne repose pas un toast identique posé il y a moins de 1,5 s et encore affiché : une panne qui fait échouer
