@@ -205,8 +205,8 @@ pas ici : elles vivent dans la documentation interne de l'écosystème.
   de quantité s'ouvre VIDE, jamais à 0 si 0 est refusé (magasin, critique UI/UX C9, 2026-11-29).
 - **Un échec de lecture se dit UNE fois** : un écran qui rend déjà un bloc d'échec (« Lecture impossible »,
   bandeau) ne pose pas de toast en plus — le bloc s'annonce lui-même (`role="alert"`). Et `notify` (≥ 0.9.9)
-  fusionne deux toasts au texte identique : une panne qui fait échouer trois requêtes ne les empile plus
-  sur le titre au téléphone.
+  ne repose pas un toast identique posé il y a moins de 1,5 s et encore affiché : une panne qui fait échouer
+  trois requêtes ne les empile plus sur le titre au téléphone, mais un nouvel essai qui échoue se voit.
 
 ## 3. Tests front
 
