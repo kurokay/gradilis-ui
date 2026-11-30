@@ -213,6 +213,31 @@ pas ici : elles vivent dans la documentation interne de l'écosystème.
   bandeau) ne pose pas de toast en plus — le bloc s'annonce lui-même (`role="alert"`). Et `notify` (≥ 0.9.9)
   ne repose pas un toast identique posé il y a moins de 1,5 s et encore affiché : une panne qui fait échouer
   trois requêtes ne les empile plus sur le titre au téléphone, mais un nouvel essai qui échoue se voit.
+- **Écrans de GESTION au téléphone : « bureau d'abord », ASSUMÉ ; écrans du TERRAIN soignés au
+  téléphone.** Les écrans qui vivent au téléphone (comptage en rayon, réception, pertes, DLC, journée
+  du vendeur) s'y corrigent au moindre défaut. Les écrans de gestion (analyses, factures, paramètres…)
+  y sont seulement LISIBLES — rien ne déborde, rien n'est rogné ni hors d'atteinte — sans être repensés
+  pour le doigt ; on n'y corrige qu'un vrai blocage signalé (magasin, décision D1 du 2026-11-30).
+- **Couleur de TEXTE : le nom NU, jamais une nuance** : `c="danger"` lit `--mantine-color-danger-text`,
+  qu'une app peut poser PAR THÈME (`extras` de `makeCssVars`, nuance étalonnée sur ses fonds réels) ;
+  `c="danger.7"` rend la même teinte dans les deux thèmes et tombait à 1,65-3,1:1 en sombre (176 sites
+  dans magasin). Une garde de source refuse la nuance, y compris COMPOSÉE (`` `${c}.7` ``).
+- **Un sens ne repose jamais sur la SEULE couleur** : une teinte qui distingue une valeur (stock
+  théorique, estimé) peut se confondre avec le texte courant dans un autre thème — la FORME porte le sens
+  (italique, libellé, icône), la couleur l'accompagne (magasin, D19 du 2026-11-30).
+- **Sur un fond déjà TEINTÉ, le texte reste neutre ; le fond et une ICÔNE portent le ton** : alerte et
+  succès n'atteignent pas 4,5:1 sur un lavis de tuile en clair (3,3-3,9:1), et aucune nuance de leur rampe
+  n'y suffit. Le chiffre s'écrit en couleur neutre, la tuile prend la bordure du ton et une icône (élément
+  non textuel : 3:1, mesuré) ; la liste des tons interdits se RECALCULE au banc, jamais recopiée
+  (magasin, D18, `GlanceTile` `tone`).
+- **Une teinte dont aucune nuance n'atteint 4,5:1 sur la page n'est pas une couleur de TEXTE** : elle reste
+  aux fonds et aux graphes, et ses textes passent à la teinte sémantique voisine qui tient (l'orange de
+  Mantine → l'ambre `warning` dans magasin, D20). La retirer de la table des tons fait refuser son nom par
+  `tsc` dans toute carte typée.
+- **Placeholder : lisible ET distinct d'une valeur** : le socle relève `--mantine-color-placeholder`
+  (≈ 4,6:1 clair, 4,85:1 sombre, ≥ 0.9.10) et sa feuille globale `@gradilis/ui/styles.css` le met en
+  ITALIQUE — à importer une fois, après `@mantine/core/styles.css`. Un placeholder ne doit jamais se lire
+  comme une valeur : la forme le dit, pas seulement une couleur plus pâle (D21).
 
 ## 3. Tests front
 
