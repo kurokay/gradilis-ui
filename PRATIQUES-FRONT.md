@@ -279,6 +279,17 @@ pas ici : elles vivent dans la documentation interne de l'écosystème.
   guidées ou parcours qui l'ancrent.
 - Une affirmation sur les internes d'une lib (Mantine, React Router…) n'entre dans une
   doctrine qu'après mesure : lire la doc à jour, ou écrire le test qui la prouve.
+- **Une garde de source qui cherche des littéraux rate les valeurs composées** (magasin,
+  2026-11-30) : `c="ampBrique.7"` était refusé, mais `` c={`${color}.7`} `` passait, et un texte
+  restait à 2,64:1 en sombre. Après avoir écrit une garde, chercher à la main les formes qu'elle
+  ne voit pas (gabarit, concaténation, table de correspondance), et la muter sur l'une d'elles.
+- **Un bouton se conditionne au prédicat serveur de CE geste**, jamais à un indicateur plus
+  large (magasin, 2026-11-30) : « Tout fusionner » s'appuyait sur « une issue existe », et
+  l'annulation en est une ⇒ bouton offert, route en 422. Le serveur sert un booléen par geste,
+  et les bancs mockent ce booléen, faute de quoi chaque banc reste cohérent avec son propre scénario.
+- **Une saisie numérique filtrée PENDANT la frappe** (zéros de tête, séparateurs) ne se juge
+  pas sur `input.value` en croyant lire le texte tapé : sonder la valeur réelle du champ avant
+  de bâtir une règle dessus (magasin, 2026-11-30 : un EAN-8 commençant par 0 arrive à 7 chiffres).
 
 ### Tirer-pour-rafraîchir, et la famille de défauts qu'il révèle
 
