@@ -106,6 +106,15 @@ describe.each(MARQUES)('contraste — %s', (_nom, tokens) => {
       expect(contrast(dark['--mantine-color-dimmed'], DARK_CARD)).toBeGreaterThanOrEqual(AA_TEXT);
     });
 
+    it('le placeholder des champs tient AA sur le fond d’un champ, avec une marge', () => {
+      // D21 : défaut Mantine `dark-3` = 2,47:1 sur `dark-6` (fond d'un champ). Seuil non rasé :
+      // gradilisGray[4] (4,50) est refusé pour la même raison que pour `dimmed`.
+      const r = contrast(dark['--mantine-color-placeholder'], DARK_CARD);
+      expect(r).toBeGreaterThanOrEqual(AA_TEXT + 0.25);
+      // …et reste en RETRAIT de la valeur saisie (l'italique de `styles.css` fait le reste).
+      expect(luminance(dark['--mantine-color-placeholder'])).toBeLessThan(luminance(DARK_TEXT));
+    });
+
     it('les liens tiennent AA sur une carte', () => {
       // Le défaut Mantine (`primary-4`) donnait 4,37:1 — échec de peu, mais sur
       // CHAQUE lien de l'application.
@@ -256,6 +265,12 @@ describe.each(MARQUES)('contraste — %s', (_nom, tokens) => {
     it('`dimmed` et le token de titre tiennent AA sur blanc', () => {
       expect(contrast(light['--mantine-color-dimmed'], LIGHT_BODY)).toBeGreaterThanOrEqual(AA_TEXT);
       expect(contrast(light['--gradilis-title'], LIGHT_BODY)).toBeGreaterThanOrEqual(AA_TEXT);
+    });
+
+    it('le placeholder des champs tient AA sur le fond blanc d’un champ', () => {
+      // D21 : défaut Mantine `gray-5` #ADB5BD = 2,07:1. Le fond d'un champ (variante par défaut)
+      // est `--mantine-color-white` quel que soit le conteneur : aucune variance à absorber.
+      expect(contrast(light['--mantine-color-placeholder'], LIGHT_BODY)).toBeGreaterThanOrEqual(AA_TEXT);
     });
   });
 });

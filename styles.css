@@ -1,0 +1,23 @@
+/*
+ * @gradilis/ui — feuille GLOBALE du socle. À importer UNE fois par l'app, APRÈS les feuilles Mantine :
+ *   import '@mantine/core/styles.css';
+ *   import '@gradilis/ui/styles.css';
+ * Le thème (`createGradilisTheme`, `makeCssVars`) ne pose que des variables et des props : ce qu'une
+ * variable ne peut pas dire (une pseudo-classe, un pseudo-élément) vit ici, et seulement ici.
+ */
+
+/*
+ * Placeholder des champs en ITALIQUE (D21, critique magasin du 2026-11-30). Relevé à ~4,5:1
+ * (`--mantine-color-placeholder`, `makeCssVars`), l'exemple grisé se lit enfin — et se confondrait
+ * avec une valeur saisie si seule sa couleur, un peu plus claire, l'en distinguait. La FORME porte
+ * la distinction, dans les deux thèmes.
+ *   - `input` / `textarea` : tous les champs natifs (TextInput, NumberInput, PasswordInput, Textarea,
+ *     Autocomplete, champ de PillsInput/MultiSelect/TagsInput, recherche de Spotlight…) ;
+ *   - `.mantine-InputPlaceholder-placeholder` : le placeholder RENDU en `<span>` par `Input.Placeholder`
+ *     (sélecteurs à bouton). Classe STATIQUE de Mantine : exige `withStaticClasses` (défaut `true`).
+ */
+input::placeholder,
+textarea::placeholder,
+.mantine-InputPlaceholder-placeholder {
+  font-style: italic;
+}

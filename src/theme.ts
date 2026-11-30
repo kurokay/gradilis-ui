@@ -278,6 +278,13 @@ export function makeCssVars(
       // ce token est la seule forme correcte, et il évite de répéter un
       // `light-dark()` sur chaque titre.
       '--gradilis-title': brand[8],
+      // Placeholder des champs (D21, critique magasin du 2026-11-30). Défaut Mantine `gray-5`
+      // #ADB5BD = 2,07:1 sur le fond blanc d'un champ : l'exemple grisé ne se lisait pas.
+      // gradilisGray[5] #777575 = 4,58:1 sur ce fond (le seul : aucune app n'emploie les
+      // variantes `filled`/`unstyled`, mesuré dans le magasin). Il reste plus CLAIR qu'une valeur
+      // saisie, et c'est l'ITALIQUE de `styles.css` qui l'en distingue sans ambiguïté — la
+      // couleur seule ne doit pas porter « ceci n'est pas une valeur ».
+      '--mantine-color-placeholder': gradilisGray[5],
       '--gradilis-bg-subtle': gradilisGray[0],
       '--gradilis-bg-brand': brand[0],
       '--gradilis-bg-danger': semError[0],
@@ -324,6 +331,11 @@ export function makeCssVars(
       // magasin → 4,37:1 sur carte, sous les 4,5 requis. Échec de PEU mais
       // parfaitement systématique (chaque lien de l'app). brand[3] = 5,85:1.
       '--mantine-color-anchor': brand[3],
+      // Placeholder (D21) : défaut Mantine `dark-3` #696969 = 2,47:1 sur le fond d'un champ
+      // (`dark-6` #2e2e2e). gradilisGray[4] y vaudrait 4,50 tout juste — même refus que pour
+      // `dimmed` ci-dessus : pas de seuil rasé. #9c9a9a (entre gris 3 et 4, même teinte) =
+      // 4,85:1 sur le champ, 5,55 sur la page, et reste en retrait de la valeur saisie (#c9c9c9).
+      '--mantine-color-placeholder': '#9c9a9a',
       '--gradilis-title': brand[3], // 6,69:1 page / 5,85:1 carte
       '--gradilis-bg-subtle': '#363636', // 1,28:1 (était 1,03 — invisible)
       '--gradilis-bg-brand': '#33322d', // olive 16 %  · 1,21:1

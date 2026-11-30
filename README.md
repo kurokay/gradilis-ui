@@ -46,6 +46,13 @@ Mantine ≥ 9.6, `react-router` ≥ 7 si `spatial`, zod 3.25 ou 4). Monter le ta
 exiger des montées dans l'app : lire `npm ls --all` après l'installation, un `npm install`
 qui réussit ne suffit pas à le prouver.
 
+Feuille globale (≥ 0.9.10), à importer UNE fois dans l'entrée de l'app, après les feuilles Mantine :
+
+```ts
+import '@mantine/core/styles.css';
+import '@gradilis/ui/styles.css'; // ce qu'une variable CSS ne peut pas dire (placeholder en italique)
+```
+
 `npm install` clone le repo au tag, puis le script `prepare` compile `dist/` automatiquement
 (rien de compilé n'est commité). Chaque app **épingle** sa version — aucune app n'est
 impactée tant qu'on ne monte pas son tag.
@@ -169,6 +176,15 @@ petit banc Vite (`visual/`, jamais publié — voir `visual/README.md`).
 
 ## Journal des versions
 
+- **v0.9.10** — placeholder des champs LISIBLE et distinct d'une valeur (D21, critique UI/UX du magasin,
+  2026-11-30). `makeCssVars` pose `--mantine-color-placeholder` : `gradilisGray[5]` en clair (2,07 →
+  4,58:1 sur le fond blanc d'un champ), `#9c9a9a` en sombre (2,47 → 4,85:1 sur `dark-6`). Et une
+  feuille GLOBALE `@gradilis/ui/styles.css` (nouvel export, `sideEffects: ["*.css"]`) met le
+  placeholder en ITALIQUE — `input`/`textarea::placeholder` et `Input.Placeholder` — pour que la
+  forme, pas la seule couleur, dise « ceci n'est pas une valeur ». Action dans les apps : importer
+  `@gradilis/ui/styles.css` une fois, APRÈS `@mantine/core/styles.css` (sans l'import : couleur
+  relevée, pas d'italique). Tests visuels : les captures à champ (Formulaire) changent de nuance de
+  placeholder et passent en italique — références à régénérer (`npm run test:visual:update`).
 - **v0.9.9** — `notify` : une RAFALE de toasts identiques n'en pose qu'un. Un toast dont le message
   est une chaîne n'est pas reposé si le même (niveau, titre, message) l'a été il y a moins de 1,5 s
   et qu'il est encore affiché : une panne qui fait échouer trois requêtes ne pose plus trois
