@@ -144,6 +144,21 @@ pas ici : elles vivent dans la documentation interne de l'écosystème.
   hausse tactile couvrent boutons et champs, rarement les onglets.
   ⚠️ Corollaire : un `sticky` ne sort JAMAIS de son parent — posé sur une liste dont le parent
   fait exactement la même hauteur, il n'a aucune course et ne colle pas.
+- **⚠️⚠️ Au téléphone, menus et listes déroulantes en `floatingStrategy: 'fixed'`, pour TOUTE l'app** (payé
+  dans magasin : livraison #202/#203, puis menu « Plus » de l'en-tête sur le S25 en prod le 2026-11-30). En
+  `absolute` (défaut Mantine), un flottant vit dans le document ; s'il déborde un instant à droite, Chrome
+  Android élargit le viewport de MISE EN PAGE, tout conteneur `fixed` (en-tête, tiroir, modale plein écran)
+  s'étire, son déclencheur part hors écran et le flottant, qui le suit, ENTRETIENT le débordement : menu
+  coupé, icônes d'en-tête disparues, menu qui se referme seul. Mesuré à 384 px, toucher, processeur ×6 :
+  9 essais sur 10 en `absolute`, 0 en `fixed` ; recensement : tiroir 555 px, formulaire plein écran 544 px.
+  Remède : `MantineThemeProvider` avec `components.Popover.defaultProps.floatingStrategy = 'fixed'` sous le
+  seuil compact, monté UNE fois sous `MantineProvider` (`Popover` porte `Menu`, `Combobox`/`Select`,
+  `HoverCard`), valeur de la requête média lue DÈS le premier rendu (sinon le thème bascule au démarrage
+  et re-rend tout l'arbre). Une liste ouverte dans le contenu suit son champ au défilement (mesuré).
+  ⚠️ Rogner `html, body { overflow-x: clip }` ne l'empêche PAS (mesuré) ; un `overflow-x: clip` sur le
+  conteneur principal ne couvre pas les portails, qui vivent dans `body`. Cause de « l'instant » non
+  prouvée (hypothèse : première position calculée avant la largeur du flottant). Référence :
+  magasin `frontend/src/lib/phoneFloatingTheme.ts`.
 - **Taille de page « Auto » (`FittedDataTable` / `useAutoPageSize`) : une colonne de texte libre qui
   s'enroule rend la hauteur de ligne DÉPENDANTE du nombre de lignes** (payé sur `/deliveries` de
   magasin, 2026-11-07 : « Maximum update depth exceeded »). En `table-layout: auto`, d'autres lignes
