@@ -127,3 +127,9 @@ describe('injection des libellés du socle', () => {
     expect(nav.textContent).toContain(DEFAULT_LABELS.breadcrumb.home);
   });
 });
+
+describe('nom accessible du bouton « Auto » (WCAG 2.5.3, audit A6 du 2026-12-02)', () => {
+  it('commence par le texte VISIBLE, sinon la commande vocale ne trouve pas le bouton', () => {
+    expect(DEFAULT_LABELS.autoFit.ariaLabel.startsWith(DEFAULT_LABELS.autoFit.label)).toBe(true);
+  });
+});

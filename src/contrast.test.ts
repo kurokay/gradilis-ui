@@ -261,6 +261,17 @@ describe.each(MARQUES)('contraste — %s', (_nom, tokens) => {
     });
   });
 
+  describe('variante `light` (texte idx9 sur fond idx1, en clair)', () => {
+    // Mantine 9 : `-light` = idx1, `-light-color` = idx9 (et idx0 au survol de certains composants).
+    // A3 (2026-12-02) : l'alerte rendait 3,95:1 sur ~135 vues du magasin. Toutes les rampes du thème.
+    const theme = createGradilisTheme(tokens);
+    it.each(Object.entries(theme.colors ?? {}))('%s', (_nom, rampe) => {
+      const r = rampe as MantineColorsTuple;
+      expect(contrast(r[9], r[1])).toBeGreaterThanOrEqual(AA_TEXT);
+      expect(contrast(r[9], r[0])).toBeGreaterThanOrEqual(AA_TEXT);
+    });
+  });
+
   describe('mode clair (non-régression)', () => {
     it('`dimmed` et le token de titre tiennent AA sur blanc', () => {
       expect(contrast(light['--mantine-color-dimmed'], LIGHT_BODY)).toBeGreaterThanOrEqual(AA_TEXT);

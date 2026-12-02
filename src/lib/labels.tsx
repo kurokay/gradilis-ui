@@ -92,7 +92,9 @@ export const DEFAULT_LABELS: GradilisLabels = {
   autoFit: {
     label: 'Auto',
     tooltip: "Ajuster le nombre de lignes à la hauteur de l'écran",
-    ariaLabel: 'Ajuster automatiquement le nombre de lignes',
+    // WCAG 2.5.3 : le nom accessible COMMENCE par le texte visible (« Auto »), sinon la commande vocale
+    // (« clique sur Auto ») ne trouve pas le bouton — audit technique A6 du magasin, 2026-12-02.
+    ariaLabel: 'Auto : ajuster le nombre de lignes à la hauteur de l’écran',
   },
   // Source unique des textes FR de DataTable : `dataTableTextesFR` (module format).
   dataTable: { ...dataTableTextesFR },

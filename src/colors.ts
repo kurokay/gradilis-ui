@@ -27,10 +27,15 @@ export const semSuccess: MantineColorsTuple = [
   '#5dc56e', '#51c263', '#42ab53', '#389848', '#277a37',
 ];
 
-/** Sémantique alerte — ambre (ancre §3.2 #E8930C en idx7). Texte foncé requis (autoContrast). */
+/**
+ * Sémantique alerte — ambre (ancre §3.2 #E8930C en idx7). Texte foncé requis (autoContrast).
+ * ⚠️ idx9 = TEXTE des variantes `light` (Mantine : `-light-color` = idx9 sur `-light` = idx1, en clair).
+ * #a76700 n'y donnait que 3,95:1 (badges et alertes « alerte »/`warning`, ~135 vues du magasin —
+ * audit technique A3, 2026-12-02) ; #8f5700 = 5,13:1 sur idx1, 5,53:1 sur idx0. Garde : `contrast.test.ts`.
+ */
 export const semWarning: MantineColorsTuple = [
   '#fff6e3', '#feeccf', '#fad7a0', '#f7c26d', '#f4af43',
-  '#f3a328', '#f29d18', '#e8930c', '#c07902', '#a76700',
+  '#f3a328', '#f29d18', '#e8930c', '#c07902', '#8f5700',
 ];
 
 /**

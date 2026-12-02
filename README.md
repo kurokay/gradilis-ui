@@ -176,6 +176,12 @@ petit banc Vite (`visual/`, jamais publié — voir `visual/README.md`).
 
 ## Journal des versions
 
+- **v0.9.11** — accessibilité (audit technique du magasin, 2026-12-02). (A3) `semWarning[9]` #a76700 →
+  **#8f5700** : c'est le TEXTE des variantes `light` (badges, alertes « alerte »/`warning`), posé sur idx1 —
+  3,95 → 5,13:1. Garde `contrast.test.ts` : idx9 sur idx1 et idx0 ≥ 4,5:1 pour CHAQUE rampe du thème, des
+  deux marques. (A6) nom accessible du bouton « Auto » des tables : il commence par le texte visible
+  (« Auto : ajuster… », WCAG 2.5.3) ; garde dans `labels.test.tsx`. Action dans une app qui SURCHARGE ce
+  libellé par le provider : faire commencer son `ariaLabel` par son `label`.
 - **v0.9.10** — placeholder des champs LISIBLE et distinct d'une valeur (D21, critique UI/UX du magasin,
   2026-11-30). `makeCssVars` pose `--mantine-color-placeholder` : `gradilisGray[5]` en clair (2,07 →
   4,58:1 sur le fond blanc d'un champ), `#9c9a9a` en sombre (2,47 → 4,85:1 sur `dark-6`). Et une
