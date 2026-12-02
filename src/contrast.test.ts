@@ -261,6 +261,14 @@ describe.each(MARQUES)('contraste — %s', (_nom, tokens) => {
     });
   });
 
+  describe('jeton de focus `--gradilis-focus` (WCAG 1.4.11, 3:1)', () => {
+    it('se détache de la page dans les deux thèmes', () => {
+      expect(contrast(light['--gradilis-focus'], LIGHT_BODY)).toBeGreaterThanOrEqual(AA_NON_TEXT);
+      expect(contrast(dark['--gradilis-focus'], DARK_BODY)).toBeGreaterThanOrEqual(AA_NON_TEXT);
+      expect(contrast(dark['--gradilis-focus'], DARK_CARD)).toBeGreaterThanOrEqual(AA_NON_TEXT);
+    });
+  });
+
   describe('variante `light` (texte idx9 sur fond idx1, en clair)', () => {
     // Mantine 9 : `-light` = idx1, `-light-color` = idx9 (et idx0 au survol de certains composants).
     // A3 (2026-12-02) : l'alerte rendait 3,95:1 sur ~135 vues du magasin. Toutes les rampes du thème.

@@ -86,7 +86,8 @@ export function Minimap({
         overflow: 'hidden',
         cursor: 'pointer',
         touchAction: 'none',
-        backgroundColor: 'var(--mantine-color-gradilisGray-0)',
+        // H-CO13 (audit magasin 2026-12-02) : jeton PAR THÈME — gradilisGray-0 restait une dalle claire en sombre.
+        backgroundColor: 'var(--gradilis-bg-subtle)',
         border: '1px solid var(--gradilis-border)',
         borderRadius: 'var(--mantine-radius-sm)',
         boxShadow: 'var(--mantine-shadow-sm)',
@@ -105,7 +106,9 @@ export function Minimap({
             top: viewport.y * echelle,
             width: viewport.largeur * echelle,
             height: viewport.hauteur * echelle,
-            border: '2px solid var(--mantine-color-gradilisGreen-7)',
+            // H-CO13 : `gradilisGreen` est une rampe de la PÉPINIÈRE (absente d'un autre thème : le cadre n'était
+            // pas dessiné) ; le jeton de focus du socle suit la marque et le thème.
+            border: '2px solid var(--gradilis-focus)',
             borderRadius: 'var(--mantine-radius-xs)',
             pointerEvents: 'none',
             boxSizing: 'border-box',

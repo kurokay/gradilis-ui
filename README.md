@@ -176,6 +176,11 @@ petit banc Vite (`visual/`, jamais publié — voir `visual/README.md`).
 
 ## Journal des versions
 
+- **v0.9.12** — jeton de focus `--gradilis-focus` posé par thème (couleur primaire, indice 7 en clair et 3 en
+  sombre : 3:1 contre la page dans les deux, garde `contrast.test.ts`) ; la `Minimap` ne fige plus de fond clair
+  ni la rampe `gradilisGreen` de la pépinière (absente d'un autre thème : son cadre n'était pas dessiné) — fond
+  `--gradilis-bg-subtle`, cadre `--gradilis-focus` (audit technique du magasin H-CO13, 2026-12-02). Action dans
+  une app : aucune ; un anneau de focus maison peut lire `var(--gradilis-focus)`.
 - **v0.9.11** — accessibilité (audit technique du magasin, 2026-12-02). (A3) `semWarning[9]` #a76700 →
   **#8f5700** : c'est le TEXTE des variantes `light` (badges, alertes « alerte »/`warning`), posé sur idx1 —
   3,95 → 5,13:1. Garde `contrast.test.ts` : idx9 sur idx1 et idx0 ≥ 4,5:1 pour CHAQUE rampe du thème, des

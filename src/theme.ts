@@ -294,6 +294,9 @@ export function makeCssVars(
       '--gradilis-border': gradilisGray[2],
       '--gradilis-border-muted': gradilisGray[1],
       '--gradilis-icon-muted': gradilisGray[4],
+      // Indicateur de focus / de sélection (cadre, anneau) : 3:1 contre la page (WCAG 1.4.11). En clair la
+      // couleur primaire pleine (indice 7) ; en sombre elle tombe à 1,95:1 (olive) — d'où l'indice 3, ci-dessous.
+      '--gradilis-focus': brand[7],
       ...extras.light,
     },
     // ⚠️⚠️ Bloc SOMBRE — ré-étalonné le 2026-07-31 après audit mesuré.
@@ -348,6 +351,7 @@ export function makeCssVars(
       // Était gradilisGray[6] → 2,29:1, sous le seuil 3:1 des éléments non
       // textuels porteurs de sens (WCAG 1.4.11). gradilisGray[4] = 5,15:1.
       '--gradilis-icon-muted': gradilisGray[4],
+      '--gradilis-focus': brand[3], // olive 6,69:1 / vert 7,33:1 sur la page (audit magasin H-CO5/H-CO13)
       ...extras.dark,
     },
   });
