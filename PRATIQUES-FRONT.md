@@ -254,6 +254,25 @@ pas ici : elles vivent dans la documentation interne de l'écosystème.
   ITALIQUE — à importer une fois, après `@mantine/core/styles.css`. Un placeholder ne doit jamais se lire
   comme une valeur : la forme le dit, pas seulement une couleur plus pâle (D21).
 
+- **Jamais `light-dark()` ni `color-mix()` en style INLINE** (ni dans une feuille injectée à l'exécution) :
+  seules les FEUILLES sont transpilées (Lightning CSS) ; sous une cible de build ancienne (chrome87 /
+  safari14), la déclaration entière est rejetée et l'élément perd son fond. Une variable posée PAR THÈME
+  (`makeCssVars` extras, valeurs calculées en JS au besoin), un jeton du socle (`--gradilis-border`,
+  `--gradilis-bg-subtle`, `--gradilis-focus` ≥ 0.9.12) ou une classe de `*.module.css`. Garde de source
+  qui retire les commentaires LIGNE PAR LIGNE (un `image/*` dans une chaîne ouvre un faux `/*`) — magasin,
+  audit H-CO8, `theme/inlineCssFunctions.guard.test.ts`.
+- **Un sens = UN nom de charte, jamais une rampe brute de Mantine** (`red`, `yellow`, `orange`, `green`,
+  `teal`…) : en variante `light`, Mantine écrit la nuance 9 sur la 1 (jaune 2,69:1, orange 3,62). Une ICÔNE
+  d'état lit la couleur de texte par thème (`var(--mantine-color-<nom>-text)`), jamais une nuance fixe —
+  magasin, audit H-CO1/H-CO3, `theme/rawRamps.guard.test.ts`.
+- **Chemin critique sous Vite 8 / Rolldown : un groupe `codeSplitting.groups` CAPTE les dépendances de ce
+  qu'il capte** (`includeDependenciesRecursively`, vrai par défaut), au premier déclaré à priorité égale.
+  Déclaré en tête, le groupe d'une lib PARESSEUSE (recharts) emportait des morceaux de React et de Mantine :
+  tout le démarrage l'importait, et un `lazy()` ne sortait rien. Groupe d'une lib paresseuse EN DERNIER,
+  regex limitée au code (`esm`, jamais la feuille de style), dépendances partagées rangées avec React ;
+  vérifier sur `.vite/manifest.json` qu'aucun chunk de la fermeture de l'entrée n'importe le groupe. Une
+  garde de source sur le graphe d'imports ne VOIT PAS ce cas (magasin, audit C1b : 1 284 → 845 Ko gzip).
+
 ## 3. Tests front
 
 - **`as unknown as T` désarme le typecheck**, et les fixtures d'un client API moqué ne sont pas
