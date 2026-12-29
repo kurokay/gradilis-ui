@@ -86,7 +86,12 @@ pas ici : elles vivent dans la documentation interne de l'écosystème.
   (happy-dom n'applique pas la feuille de style) : un clic dans un vrai navigateur, ou rien.
 - **Mantine ne rejette pas une couleur inconnue du thème** : `color="nomAbsent"` devient une
   valeur CSS invalide, ignorée sans erreur ni warning. N'utiliser que les rampes enregistrées
-  par le thème (sémantiques du socle ou rampes de marque de l'app).
+  par le thème (sémantiques du socle ou rampes de marque de l'app). ⚠️ La règle écrite ne suffit pas :
+  présente ici depuis le 2026-09-24, elle n'a pas empêché magasin d'afficher en GRIS ses alertes « à
+  surveiller » (températures, DLC, échéances, retours fournisseur) à cause de deux noms fantômes, vus par
+  hasard sur une capture le 2026-12-29. Poser un garde-fou de source qui compare chaque nom de rampe employé
+  à `theme.colors`, et le voir rougir une fois : modèle `frontend/src/theme/couleursConnues.guard.test.ts`
+  dans magasin.
 - **Un état qui change très souvent (progression, minuterie) ne vit pas dans l'état de la
   page** : chaque tick re-rend tout l'arbre. Le confiner au plus petit composant qui l'affiche.
 - **Recherche au clavier** : un champ contrôlé qui déclenche une requête à chaque frappe perd
