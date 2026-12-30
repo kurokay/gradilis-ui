@@ -176,6 +176,8 @@ petit banc Vite (`visual/`, jamais publié — voir `visual/README.md`).
 
 ## Journal des versions
 
+- **v0.9.13** — `mantine-datatable` : plage élargie à la majeure (`>=9.4.0 <10`, au lieu de `~9.4.0`), éprouvé en 9.9.3
+  avec Mantine 9.9.3. Aucun changement de code.
 - **v0.9.12** — jeton de focus `--gradilis-focus` posé par thème (couleur primaire, indice 7 en clair et 3 en
   sombre : 3:1 contre la page dans les deux, garde `contrast.test.ts`) ; la `Minimap` ne fige plus de fond clair
   ni la rampe `gradilisGreen` de la pépinière (absente d'un autre thème : son cadre n'était pas dessiné) — fond
